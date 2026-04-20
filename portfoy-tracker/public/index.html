@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Portföy">
+<link rel="manifest" href="/manifest.json">
+<title>Portföy</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F2EE;--card:#FFF;--text:#1A1A1A;--text2:#999;
+  --green:#1B9E5A;--gbg:#E8F7EF;--red:#D94040;--rbg:#FDECEC;
+  --shadow:0 1px 2px rgba(0,0,0,.04);--r:12px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:'DM Sans',-apple-system,sans-serif;
+  background:var(--bg);color:var(--text);
+  height:100vh;height:100dvh;
+  display:flex;flex-direction:column;overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── HEADER ── */
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 4px;flex-shrink:0}
+.hdr h1{font-size:16px;font-weight:700;letter-spacing:-.3px}
+.hdr-r{text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text2);line-height:1.4}
+.hdr-r b{color:var(--text);font-weight:600}
+
+/* ── GRID ── */
+.grid{
+  flex:1;display:grid;grid-template-columns:1fr 1fr;
+  gap:5px;padding:4px 10px 10px;overflow-y:auto;overflow-x:hidden;
+  align-content:start;-webkit-overflow-scrolling:touch;
+}
+.stag{
+  grid-column:1/-1;font-size:8px;font-weight:600;text-transform:uppercase;
+  letter-spacing:1.2px;color:var(--text2);padding:3px 2px 0;
+  display:flex;align-items:center;gap:4px;
+}
+.stag::before{content:'';width:5px;height:5px;border-radius:50%}
+.stag.idx::before{background:#3A6EE8}
+.stag.com::before{background:#C9A94E}
+.stag.fnd::before{background:#8B5CF6}
+
+/* ── CARD ── */
+.c{
+  background:var(--card);border-radius:var(--r);
+  padding:6px 9px 5px;box-shadow:var(--shadow);
+  border:1px solid rgba(0,0,0,.03);
+  display:flex;flex-direction:column;gap:1px;
+  position:relative;overflow:hidden;
+}
+.c.w{grid-column:1/-1}
+.c-r1{display:flex;justify-content:space-between;align-items:center}
+.c-nm{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-bd{
+  font-family:'JetBrains Mono',monospace;font-size:7px;font-weight:500;
+  color:var(--text2);background:var(--bg);padding:1px 4px;border-radius:3px;flex-shrink:0;
+}
+.c-pr{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;letter-spacing:-.3px}
+.c-r3{display:flex;justify-content:space-between;align-items:center}
+.c-sec{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text2)}
+.c-ch{
+  font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;
+  padding:1px 4px;border-radius:4px;
+}
+.c-ch.up{color:var(--green);background:var(--gbg)}
+.c-ch.dn{color:var(--red);background:var(--rbg)}
+
+/* ── PERIOD CHIPS ── */
+.c-pg{display:flex;gap:3px;margin-top:2px}
+.pg{
+  flex:1;text-align:center;
+  font-family:'JetBrains Mono',monospace;
+  font-size:7px;font-weight:600;
+  padding:2px 0;border-radius:3px;line-height:1.2;
+}
+.pg.up{color:var(--green);background:var(--gbg)}
+.pg.dn{color:var(--red);background:var(--rbg)}
+.pg .pl{display:block;font-weight:400;font-size:6px;color:var(--text2);margin-bottom:1px}
+.pg.na{background:#f0f0f0;color:#ccc}
+
+/* ── SPARKLINE ── */
+.c-sp{height:16px;margin-top:1px}
+.c-sp svg{width:100%;height:100%}
+
+/* ── REFRESH ── */
+.rb{
+  position:fixed;bottom:10px;right:10px;
+  width:34px;height:34px;border-radius:50%;
+  background:var(--text);color:#fff;border:none;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;z-index:200;
+}
+.rb:active{transform:scale(.9)}
+.rb.spin svg{animation:spin .7s ease}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── STATUS ── */
+.st{text-align:center;font-size:9px;color:var(--text2);padding:4px;font-family:'JetBrains Mono',monospace;flex-shrink:0}
+
+/* ── SKELETON ── */
+.skel{
+  background:linear-gradient(90deg,#eee 25%,#e4e4e4 50%,#eee 75%);
+  background-size:200% 100%;animation:shim 1.2s infinite;
+  border-radius:4px;height:14px;
+}
+@keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.c.loaded{animation:fadeIn .2s ease forwards}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>Portföy</h1>
+  <div class="hdr-r">
+    <div id="ts">--:--</div>
+    <div>USD/TRY <b id="rate">--</b></div>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+<div class="st" id="st">Veriler yükleniyor…</div>
+
+<button class="rb" id="rb" onclick="doRefresh()">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/>
+    <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+  </svg>
+</button>
+
+<script>
+// ── ASSET CONFIG ──
+const ASSETS=[
+  {s:'idx',l:'Endeksler'},
+  {id:'bist',n:'BIST 100',   t:'XU100',yf:'XU100.IS', c:'TRY'},
+  {id:'sp',  n:'S&P 500',    t:'SPX',  yf:'^GSPC',    c:'USD'},
+  {id:'ndq', n:'NASDAQ',     t:'IXIC', yf:'^IXIC',    c:'USD'},
+  {s:'com',l:'Emtia'},
+  {id:'gold',n:'Altın/Gold', t:'XAU',  yf:'GC=F',     c:'USD',w:1},
+  {s:'fnd',l:'Fonlar'},
+  {id:'tly', n:'TLY Fon',    t:'TLY',  c:'TRY',tefas:1},
+  {id:'phe', n:'PHE Fon',    t:'PHE',  c:'TRY',tefas:1},
+  {id:'gpy', n:'GPY Fon',    t:'GPY',  c:'TRY',tefas:1},
+];
+
+const PL={
+  '1d':'1G','1mo':'1A','3mo':'3A','1y':'1Y'
+};
+let rate=38.5;
+
+// ── HELPERS ──
+function fm(v,c){
+  if(v==null)return'--';
+  return c==='TRY'
+    ? '₺'+v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:v<1?4:2})
+    : '$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function spk(d,up){
+  if(!d||d.length<2)return'';
+  const w=200,h=16,p=1,mn=Math.min(...d),mx=Math.max(...d),r=mx-mn||1;
+  const pts=d.map((v,i)=>`${p+(i/(d.length-1))*(w-p*2)},${h-p-((v-mn)/r)*(h-p*2)}`).join(' ');
+  const cl=up?'var(--green)':'var(--red)';
+  return`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <defs><linearGradient id="sg${up?1:0}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${cl}" stop-opacity=".12"/>
+      <stop offset="100%" stop-color="${cl}" stop-opacity="0"/>
+    </linearGradient></defs>
+    <polygon points="${p},${h} ${pts} ${p+(w-p*2)},${h}" fill="url(#sg${up?1:0})"/>
+    <polyline points="${pts}" fill="none" stroke="${cl}" stroke-width="1.2" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function gain(closes){
+  if(!closes||closes.length<2)return 0;
+  const first=closes[0],last=closes[closes.length-1];
+  return first?((last-first)/first*100):0;
+}
+
+// ── RENDER SKELETON ──
+function renderSkeleton(){
+  let h='';
+  ASSETS.forEach(a=>{
+    if(a.s){h+=`<div class="stag ${a.s}">${a.l}</div>`;return;}
+    h+=`<div class="c${a.w?' w':''}" style="min-height:76px">
+      <div class="c-r1"><span class="c-nm">${a.n}</span><span class="c-bd">${a.t}</span></div>
+      <div class="skel" style="width:60%;margin-top:4px"></div>
+      <div class="skel" style="width:90%;height:10px;margin-top:4px"></div>
+      <div class="skel" style="width:100%;height:16px;margin-top:4px"></div>
+    </div>`;
+  });
+  document.getElementById('grid').innerHTML=h;
+}
+
+// ── RENDER CARD ──
+function renderCard(a,price,change1d,gains,sparkline,delay){
+  const up=change1d>=0;
+  const sec=a.c==='USD'?fm(price*rate,'TRY'):fm(price/rate,'USD');
+
+  const chips=['1d','1mo','3mo','1y'].map(p=>{
+    const g=gains[p];
+    if(g!=null){
+      const pu=g>=0;
+      return`<div class="pg ${pu?'up':'dn'}"><span class="pl">${PL[p]}</span>${pu?'+':''}${g.toFixed(1)}%</div>`;
+    }
+    return`<div class="pg na"><span class="pl">${PL[p]}</span>–</div>`;
+  }).join('');
+
+  return`<div class="c loaded${a.w?' w':''}" style="animation-delay:${delay}ms">
+    <div class="c-r1"><span class="c-nm">${a.n}</span><span class="c-bd">${a.t}</span></div>
+    <div class="c-pr">${fm(price,a.c)}</div>
+    <div class="c-r3">
+      <span class="c-sec">≈ ${sec}</span>
+      <span class="c-ch ${up?'up':'dn'}">${up?'▲':'▼'} ${Math.abs(change1d).toFixed(2)}%</span>
+    </div>
+    <div class="c-pg">${chips}</div>
+    <div class="c-sp">${spk(sparkline,up)}</div>
+  </div>`;
+}
+
+// ── MAIN FETCH & RENDER ──
+async function doRefresh(){
+  const btn=document.getElementById('rb');
+  btn.classList.add('spin');
+  document.getElementById('st').textContent='Veriler çekiliyor…';
+  renderSkeleton();
+
+  let quotesData={}, tefasData={};
+
+  // Fetch both APIs in parallel
+  const [qRes, tRes]=await Promise.allSettled([
+    fetch('/api/quotes').then(r=>r.json()),
+    fetch('/api/tefas').then(r=>r.json()),
+  ]);
+
+  if(qRes.status==='fulfilled'&&qRes.value.ok) quotesData=qRes.value.data;
+  if(tRes.status==='fulfilled'&&tRes.value.ok) tefasData=tRes.value.data;
+
+  // Extract exchange rate
+  const rateData=quotesData['USDTRY=X'];
+  if(rateData?.['1d']?.price) rate=rateData['1d'].price;
+
+  const now=new Date();
+  document.getElementById('ts').textContent=now.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('rate').textContent=rate.toFixed(2);
+
+  // Build cards
+  let html='';
+  let idx=0;
+  ASSETS.forEach(a=>{
+    if(a.s){html+=`<div class="stag ${a.s}">${a.l}</div>`;return;}
+
+    if(a.tefas){
+      // TEFAS fund
+      const fd=tefasData[a.t];
+      if(fd&&fd.price){
+        const ch1d=fd.gains?.['1d']||0;
+        html+=renderCard(a,fd.price,ch1d,fd.gains||{},fd.sparkline||[],idx*25);
+      } else {
+        html+=renderCard(a,null,0,{},[],idx*25);
+      }
+    } else {
+      // Yahoo Finance asset
+      const ad=quotesData[a.yf];
+      if(ad){
+        const d1d=ad['1d'];
+        const price=d1d?.price;
+        const prev=d1d?.previousClose;
+        const ch1d=prev?((price-prev)/prev*100):0;
+        const sparkline=ad['1mo']?.closes||d1d?.closes||[];
+
+        // Calculate gains for each period
+        const gains={};
+        ['1d','1mo','3mo','1y'].forEach(p=>{
+          const pd=ad[p];
+          if(pd&&pd.closes&&pd.closes.length>1){
+            gains[p]=gain(pd.closes);
+          } else if(pd?.price&&pd?.previousClose){
+            gains[p]=((pd.price-pd.previousClose)/pd.previousClose*100);
+          }
+        });
+
+        html+=renderCard(a,price,ch1d,gains,sparkline,idx*25);
+      } else {
+        html+=renderCard(a,null,0,{},[],idx*25);
+      }
+    }
+    idx++;
+  });
+
+  document.getElementById('grid').innerHTML=html;
+
+  const src=[];
+  if(Object.keys(quotesData).length>0)src.push('Yahoo');
+  if(Object.keys(tefasData).length>0)src.push('TEFAS');
+  document.getElementById('st').textContent=
+    `${now.toLocaleTimeString('tr-TR')} · ${src.join(' + ')||'Bağlantı hatası'}`;
+
+  setTimeout(()=>btn.classList.remove('spin'),700);
+}
+
+// ── INIT ──
+doRefresh();
+setInterval(doRefresh,120000);
+</script>
+</body>
+</html>
